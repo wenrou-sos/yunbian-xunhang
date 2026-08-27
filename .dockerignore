@@ -2,7 +2,8 @@
 .github
 data
 dist
-frontend
+frontend/node_modules
+frontend/dist
 *.exe
 *.out
 coverage.out

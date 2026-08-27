@@ -78,6 +78,12 @@ func (a *App) ReceiveReport(ctx context.Context, report domain.DeviceReport) (bo
 }
 
 func mergeReportedConfiguration(device *domain.Device, report domain.DeviceReport) {
+	// 只有确认应用成功的回报才能更新设备配置快照；失败或被拒绝的回报
+	// 其载荷中的版本仅代表设备尝试或拒绝的目标，不能写回已应用版本，
+	// 否则漂移扫描与自动修复会基于错误的版本判断设备状态。
+	if report.Result != domain.ReportApplied {
+		return
+	}
 	if report.AppliedVersionID.Empty() {
 		return
 	}
