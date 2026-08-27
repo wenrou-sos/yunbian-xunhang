@@ -53,13 +53,18 @@ func (r *MemoryRepository) Update(ctx context.Context, fn func(Tx) error) error 
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	r.mu.RLock()
+	// Hold the write lock across clone -> run -> persist -> swap so that each
+	// transaction observes the result of every previously committed one. Releasing
+	// the lock between cloning the working copy and swapping it back in allowed two
+	// overlapping updates to both start from the same base state and have the later
+	// commit silently discard the earlier one — a lost update that also escaped the
+	// persisted snapshot.
+	r.mu.Lock()
+	defer r.mu.Unlock()
 	if r.closed {
-		r.mu.RUnlock()
 		return ErrClosed
 	}
 	copyState, err := cloneState(r.state)
-	r.mu.RUnlock()
 	if err != nil {
 		return err
 	}
@@ -72,11 +77,6 @@ func (r *MemoryRepository) Update(ctx context.Context, fn func(Tx) error) error 
 		if err := r.persistence.Save(ctx, copyState); err != nil {
 			return err
 		}
-	}
-	r.mu.Lock()
-	defer r.mu.Unlock()
-	if r.closed {
-		return ErrClosed
 	}
 	r.state = copyState
 	return nil
