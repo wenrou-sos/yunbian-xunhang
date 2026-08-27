@@ -124,10 +124,7 @@ func DueCommands(state *State, now time.Time, limit int) []domain.Command {
 func ActiveWeatherForField(state *State, farmID, fieldID domain.ID, now time.Time) []domain.WeatherEvent {
 	var values []domain.WeatherEvent
 	for _, event := range state.WeatherEvents {
-		if event.FarmID != farmID || !event.ActiveAt(now) {
-			continue
-		}
-		if len(event.FieldIDs) != 0 {
+		if event.FarmID != farmID || !event.ActiveAt(now) || !event.Covers(fieldID) {
 			continue
 		}
 		values = append(values, event)

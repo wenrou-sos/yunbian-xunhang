@@ -47,9 +47,6 @@ func (a *App) RecordWeather(ctx context.Context, event domain.WeatherEvent, acto
 				continue
 			}
 			farmWide := len(event.FieldIDs) == 0
-			if !farmWide {
-				continue
-			}
 			version, err := tx.TemplateVersion(rollout.TemplateVersionID)
 			if err != nil {
 				continue
