@@ -1,0 +1,9 @@
+{
+  "name": "yunbian-xunhang-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/verify.mjs",
+    "test": "node scripts/verify.mjs"
+  }
+}

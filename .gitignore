@@ -1,0 +1,8 @@
+/data/
+/dist/
+/*.exe
+/*.out
+/.env
+coverage.out
+/.cache/
+/frontend/node_modules/
