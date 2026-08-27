@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>云边巡航</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark">灯</span><div><strong>云边巡航</strong><small>灌溉配置治理</small></div></div>
+      <nav id="nav">
+        <button class="nav-item active" data-view="overview"><span>⌂</span>运行总览</button>
+        <button class="nav-item" data-view="rollouts"><span>↗</span>发布计划</button>
+        <button class="nav-item" data-view="devices"><span>▣</span>设备状态</button>
+        <button class="nav-item" data-view="templates"><span>≡</span>策略模板</button>
+        <button class="nav-item" data-view="drifts"><span>◇</span>漂移治理</button>
+        <button class="nav-item" data-view="weather"><span>☂</span>天气事件</button>
+        <button class="nav-item" data-view="audit"><span>⌁</span>审计记录</button>
+      </nav>
+      <div class="sidebar-foot"><span class="pulse"></span><span>服务运行正常</span></div>
+    </aside>
+    <main>
+      <header class="topbar">
+        <button class="menu-button" id="menuButton" aria-label="打开导航">☰</button>
+        <div><p class="eyebrow" id="eyebrow">河套智慧农场</p><h1 id="pageTitle">运行总览</h1></div>
+        <div class="top-actions"><span class="updated" id="updated">正在同步</span><button class="icon-button" id="refresh" title="刷新">↻</button><button class="user-button" title="当前操作人">陈</button></div>
+      </header>
+      <section id="content" class="content" aria-live="polite"><div class="loading"><span></span>正在读取田间状态</div></section>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <dialog id="actionDialog"><form method="dialog"><div class="dialog-head"><h2 id="dialogTitle">确认操作</h2><button value="cancel" class="icon-button" aria-label="关闭">×</button></div><p id="dialogText"></p><label id="reasonWrap">操作原因<textarea id="reason" rows="3" placeholder="填写可追溯的操作原因"></textarea></label><div class="dialog-actions"><button value="cancel" class="button secondary">取消</button><button value="default" id="dialogConfirm" class="button primary">确认</button></div></form></dialog>
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>
