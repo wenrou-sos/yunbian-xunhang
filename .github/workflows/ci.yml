@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Go and frontend quality
+    runs-on: ubuntu-latest
+    env:
+      GOPROXY: https://goproxy.cn,direct
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test
+        run: go test ./... -count=1
+      - name: Vet
+        run: go vet ./...
+      - name: Build
+        run: go build ./...
+      - name: Verify embedded frontend
+        run: npm run build --prefix frontend
+
+  domestic-mirror-arm64:
+    name: Domestic mirror / linux-arm64
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3
+        with:
+          platforms: arm64
+      - uses: docker/setup-buildx-action@v3
+      - name: Build linux/arm64 image through domestic mirrors
+        run: |
+          docker buildx build \
+            --platform linux/arm64 \
+            --build-arg GO_IMAGE=docker.m.daocloud.io/library/golang:1.27-alpine \
+            --build-arg RUNTIME_IMAGE=docker.m.daocloud.io/library/alpine:3.22 \
+            --build-arg GOPROXY=https://goproxy.cn,direct \
+            --tag yunbian-xunhang:ci-arm64 \
+            --load \
+            .
+      - name: Verify image platform
+        run: test "$(docker image inspect yunbian-xunhang:ci-arm64 --format '{{.Os}}/{{.Architecture}}')" = "linux/arm64"
