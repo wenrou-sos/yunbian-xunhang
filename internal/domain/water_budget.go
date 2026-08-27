@@ -18,6 +18,15 @@ func (u WaterUsage) MatchesDeviceDay(deviceID ID, localDate string) bool {
 	return u.DeviceID == deviceID && u.LocalDate == localDate
 }
 
+// AddFlow 将同一设备同一自然日的后续有效流量读数累加到当日聚合总量中。
+// 调用方须先用 MatchesDeviceDay 确认该记录属于同一设备同一自然日，以保持
+// 不同设备、地块或日期的记录相互隔离；重复序号的观测在入库前已被去重，因此不会重复累加。
+func (u *WaterUsage) AddFlow(liters float64, now time.Time) {
+	u.Liters += liters
+	u.RecordedAt = now.UTC()
+	u.Touch(now)
+}
+
 type BudgetDecision struct {
 	Allowed         bool    `json:"allowed"`
 	LimitLiters     float64 `json:"limit_liters"`

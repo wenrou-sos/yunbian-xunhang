@@ -57,9 +57,7 @@ func (a *App) IngestObservation(ctx context.Context, observation domain.SensorOb
 				if !existing.MatchesDeviceDay(observation.DeviceID, localDate) {
 					continue
 				}
-				existing.Liters = observation.FlowLiters
-				existing.RecordedAt = now
-				existing.Touch(now)
+				existing.AddFlow(observation.FlowLiters, now)
 				tx.State().WaterUsage[id] = existing
 				return nil
 			}
